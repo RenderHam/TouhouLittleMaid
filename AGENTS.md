@@ -2,43 +2,65 @@
 
 ## Language policy
 
-- 默认使用简体中文回答。
-- 除非我明确要求英文，否则不要切换英文叙述。
-- 代码、命令、报错、API 名称保持原文，不要强行翻译。
-- 提问澄清时也使用中文。
+- Strictly Only English
+
+## Project overview
+
+- This repo will host a fresh Minecraft **Fabric** mod: a ground-up rewrite inspired by the Touhou Little Maid mod.
+- The repo root is the new project. It is still bootstrapping: no build system, sources, or verified commands exist at
+  the root yet.
+- `reference/` contains the original forked Touhou Little Maid mod (Minecraft 1.20.1, Forge, ForgeGradle, Java 17),
+  kept as reference material for the rewrite.
+- Sections below marked **(reference/)** document that original codebase; they apply only to work inside `reference/`.
 
 ## Operating rules
 
 - Work from the repo root.
-- Treat committed files and the verified Gradle command baseline as source of truth.
-- Keep changes repo-specific. Don't paste generic Java, Forge, or Gradle advice.
-- Don't invent tooling. This repo has no dedicated lint or formatter Gradle task.
-- Don't treat local ignored files as policy. `src/test` is gitignored.
+- Treat `reference/` as read-only reference. Don't refactor, fix, restyle, or "clean up" it unless explicitly asked.
+- Treat committed files and the verified Gradle command baseline as source of truth. The root project has no verified
+  baseline yet — never claim a root-level command works until it has actually been run.
+- Keep changes repo-specific. Don't paste generic Java, Fabric, or Gradle advice.
+- Don't invent tooling. The reference build has no dedicated lint or formatter Gradle task; the root project has none at
+  all yet.
+- Don't treat local ignored files as policy. `reference/src/test` is gitignored.
+- Prefer minimal, targeted edits over repo-wide cleanup passes.
 
-## Policy files
+## Plan: fresh Fabric mod at the root
 
-- No `.cursorrules`, no `.cursor/rules/**`, and no `.github/copilot-instructions.md` were found.
+- Rebuild the mod for Fabric; `reference/` is the behavioral and architectural reference for the port.
+- Scaffold the Fabric project (Gradle + Fabric Loom) at the repo root when bootstrap starts; the Minecraft target and
+  Java version get fixed at that point.
+- Scaffolding also needs a root `.gitignore` — the old one moved into `reference/` with the rest of the Forge project.
+- After the root build is scaffolded and a build has been verified, record its canonical commands here and retire or
+  relocate the Forge-specific notes below.
+- Port behavior, data, and ideas from `reference/`; don't copy Forge-specific boilerplate verbatim.
 
-## Project overview
+---
 
-- This repo builds the Touhou Little Maid mod.
-- `readme.md` describes it as a Minecraft Forge or NeoForge mod inspired by Little Maid Mob and Touhou Project.
-- The active build here is the 1.20.1 ForgeGradle setup in `build.gradle`.
-- Main code lives under `src/main/java` and resources live under `src/main/resources`.
-- Generated resources are also loaded from `src/generated/resources`.
+## Reference notes: original Forge mod
 
-## Environment and toolchain
+Everything below documents `reference/` only. Its commands run from inside `reference/`, which has its own Gradle
+wrapper: `cd reference` first, then run the commands as written.
 
-- Build tool: Gradle wrapper.
+### Environment and toolchain (reference/)
+
+- Build tool: Gradle wrapper (`reference/gradlew`, `reference/gradlew.bat`).
 - Java toolchain: Java 17, set by `java.toolchain.languageVersion = JavaLanguageVersion.of(17)`.
 - Test dependency: JUnit 4.13.2.
 - Applied Gradle plugins include ForgeGradle, Parchment Librarian, MixinGradle, Java, IDEA, Eclipse, and Shadow.
 - Common local run tasks come from the ForgeGradle `minecraft.runs` block.
-- CI uses GitHub Actions on Ubuntu, sets up JDK 17, then runs `./gradlew build`.
+- `reference/readme.md` describes it as a Minecraft Forge or NeoForge mod inspired by Little Maid Mob and Touhou
+  Project.
+- Main code lives under `reference/src/main/java` and resources live under `reference/src/main/resources`.
+- Generated resources are also loaded from `reference/src/generated/resources`.
+- The old CI workflow now sits at `reference/.github/workflows/gradle-publish-1.20.yml`. GitHub only runs workflows from
+  `.github/workflows` at the repo root, so it is inert in its new location.
 
-## Canonical commands
+### Canonical commands (reference/)
 
-### List tasks
+Run these from inside `reference/`.
+
+#### List tasks
 
 Unix:
 
@@ -55,7 +77,7 @@ gradlew.bat tasks --all
 Use this first if you need to confirm task names; verified output includes `build`, `check`, `test`, `runClient`,
 `runClient2`, `runServer`, and `runData`.
 
-### Full build
+#### Full build
 
 Unix:
 
@@ -71,7 +93,7 @@ gradlew.bat build
 
 This matches CI and is the right final local validation when a full build is needed.
 
-### Build without tests
+#### Build without tests
 
 Unix:
 
@@ -87,7 +109,7 @@ gradlew.bat build -x test
 
 This was verified locally; use it when test sources are irrelevant to the change or unavailable.
 
-### Run game and data tasks
+#### Run game and data tasks
 
 Unix:
 
@@ -107,7 +129,7 @@ gradlew.bat runData
 
 `runClient2` also exists if you need the second client profile from `build.gradle`.
 
-### Run all checks
+#### Run all checks
 
 ```bash
 # Unix
@@ -118,7 +140,7 @@ gradlew.bat check
 
 `check` runs the Gradle verification lifecycle and includes tests.
 
-### Run all tests
+#### Run all tests
 
 Unix:
 
@@ -132,7 +154,7 @@ Windows:
 gradlew.bat test
 ```
 
-### Run one test class
+#### Run one test class
 
 Unix:
 
@@ -148,7 +170,7 @@ gradlew.bat test --tests Test --dry-run
 
 This exact form was verified locally, and Gradle docs also support `--tests Test` for real execution.
 
-### Run one test method
+#### Run one test method
 
 Unix:
 
@@ -164,20 +186,22 @@ gradlew.bat test --tests Test.testEncodeDecodeRoundtrip --dry-run
 
 This exact form was verified locally, and Gradle docs also support `--tests ClassName.methodName` syntax.
 
-## Testing caveat
+### Testing caveat (reference/)
 
-- `.gitignore` ignores `src/test`.
-- `src/test/java/Test.java` may exist locally, but it is only a local example; treat the verified `--tests Test`
+- `reference/.gitignore` ignores `src/test`.
+- `reference/src/test/java/Test.java` may exist locally, but it is only a local example; treat the verified `--tests Test`
   examples as command-shape guidance, not proof that a committed shared test suite exists.
 
-## Lint and formatting reality
+### Lint and formatting reality (reference/)
 
 - There is no verified `spotlessCheck` task; local verification showed `./gradlew spotlessCheck` fails with task not
   found.
 - Don't add Spotless, Checkstyle, PMD, or formatter instructions unless the repo is changed to include them.
-- For this repo, Gradle verification is centered on `test`, `check`, and `build`.
+- For the reference build, Gradle verification is centered on `test`, `check`, and `build`.
 
-## Java style conventions seen in committed sources
+### Java style conventions seen in committed sources (reference/)
+
+Useful as a style baseline when porting code from `reference/`.
 
 - Use 4-space indentation and K&R braces.
 - Imports are often grouped with blank lines between logical blocks.
@@ -190,14 +214,21 @@ This exact form was verified locally, and Gradle docs also support `--tests Clas
 - Explicit local types are common. `var` is used selectively when the initializer makes the type obvious.
 - Error handling now uses context-rich `LOGGER` exception logging. Keep following that pattern in new or updated code.
 
-## Repo-specific constraints
+### Repo-specific constraints (reference/)
 
 - Keep generated-resource behavior intact. `src/generated/resources` is part of the main resources source set.
 - Respect mixin and ForgeGradle setup in `build.gradle`.
 - Don't treat uppercase statics as automatically immutable. The style baseline found uppercase non-final fields too.
-- Prefer minimal, targeted edits over repo-wide cleanup passes.
 
 ## Validation checklist
+
+Root project (bootstrap phase):
+
+- Confirm changes match the plan above.
+- Don't report root build or test results for commands that haven't been run.
+- Once the Fabric scaffold exists and is verified, update this file with its real commands.
+
+Reference project (`reference/`):
 
 - Confirm the change is grounded in committed files or locally verified command evidence.
 - Run `./gradlew build` or `gradlew.bat build` when a full validation pass is appropriate.
