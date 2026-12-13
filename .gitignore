@@ -1,0 +1,4 @@
+# Ignnore local AI toolings
+
+.agents
+skills-lock.json
