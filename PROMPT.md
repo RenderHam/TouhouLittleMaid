@@ -42,7 +42,8 @@ world saves. Online features are outbound HTTP calls to third-party APIs that th
 ## Tech stack
 
 - Gradle wrapper at repo root + Fabric Loom; Fabric Loader + Fabric API; Java 17
-- New GitHub Actions CI at root (old workflow is inert inside `reference/.github/`)
+- **No CI** — GitHub is for commit history and diagnostics only; validation runs locally (`./gradlew build` + run
+  checklists). The old workflow stays inert inside `reference/.github/`
 - Config: Mod Menu + Cloth Config (mirrors the reference's guarded config screen)
 - Networking: Fabric Networking payload API — the reference's 58-file `network/` is rewritten, not ported
 - Entity data: vanilla `DataTracker` + NBT (replaces Forge capabilities; lighter)
@@ -69,7 +70,7 @@ src/main/java/com/github/tartaricacid/touhoulittlemaid/
 
 ## Components (MVP)
 
-1. **Scaffold** — Loom project, entrypoints, run configs, CI, root `.gitignore`
+1. **Scaffold** — Loom project, entrypoints, run configs, root `.gitignore`
 2. **Maid entity** — spawn (egg + smart slab), taming/favorability, follow + teleport, health/damage
 3. **Renderer** — simple humanoid model + reference textures, basic animations (no GeckoLib yet)
 4. **Task system** — two goal trees ported from reference `ai/`: **farming** and **combat**
@@ -103,7 +104,8 @@ Each phase ends with `./gradlew build` → run checklist → record verified fac
 - **Phase 0 — Clarification & brief**: grill-me interview → verify answers against `reference/` → write
   editable `docs/PROJECT_BRIEF.md` (mod summary, core features, tech stack, screens/routes, data model,
   build phases, final copyable prompt)
-- **Phase 1 — Toolchain**: Loom scaffold, entrypoint, `runClient` green, root `.gitignore`, CI workflow
+- **Phase 1 — Toolchain**: Loom scaffold, entrypoint, `runClient` green, root `.gitignore`, GeckoLib dependency
+  de-risk check (version pin, embed-vs-dependency, render one bedrock model)
 - **Phase 2 — Entity core**: MaidEntity, spawn/tame/follow, renderer + textures
 - **Phase 3 — Tasks + GUI**: farm & combat goals, inventory menu/screen, network payloads
 - **Phase 4 — Content slice**: items/blocks/recipes/lang via datagen; GameTests
