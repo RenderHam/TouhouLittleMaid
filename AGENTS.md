@@ -31,9 +31,26 @@
 - Scaffold the Fabric project (Gradle + Fabric Loom) at the repo root when bootstrap starts; the Minecraft target and
   Java version get fixed at that point.
 - Scaffolding also needs a root `.gitignore` — the old one moved into `reference/` with the rest of the Forge project.
-- After the root build is scaffolded and a build has been verified, record its canonical commands here and retire or
-  relocate the Forge-specific notes below.
+- The root build is scaffolded and verified; canonical root commands are recorded below. The Forge-specific notes
+  stay scoped to `reference/`.
 - Port behavior, data, and ideas from `reference/`; don't copy Forge-specific boilerplate verbatim.
+
+---
+
+## Canonical commands (root project) — verified 2026-12-13
+
+Run these from the repo root.
+
+- Toolchain: Gradle **9.8.2** wrapper + Fabric Loom **1.19.7** (plugin `net.fabricmc.fabric-loom-remap`),
+  official Mojang mappings, compile target **Java 17**. Loom 1.19.7 requires **JDK 25+** for the Gradle JVM:
+  on this machine run `export JAVA_HOME=/usr/lib/jvm/java-25-openjdk` before any `./gradlew` command.
+- Full build: `./gradlew build` — verified 2026-12-13 (`BUILD SUCCESSFUL in 2m 29s`).
+- Checks: `./gradlew check` and `./gradlew test` — verified 2026-12-13 (`BUILD SUCCESSFUL`; no test sources yet).
+- Client: `./gradlew runClient` — verified 2026-12-13 (needs a display; reaches the main-menu startup path, both
+  entrypoints log, GeckoLib 4.8.6 + Fabric API 0.92.13 load; first run downloads assets).
+- **No CI** (PROMPT.md Q10): GitHub is history/diagnostics only; validation is local.
+- Not yet executed at root — unverified until run: `runServer` (needs EULA acceptance first), `runData` (needs the
+  Phase 4 datagen entrypoint).
 
 ---
 

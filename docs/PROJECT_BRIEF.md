@@ -44,7 +44,11 @@
 
 ## 3. Tech stack
 
-- **Build**: Gradle wrapper at repo root + Fabric Loom; Fabric Loader + Fabric API; **Java 17**; Minecraft **1.20.1**.
+- **Build**: Gradle **9.8.2** wrapper at repo root + Fabric Loom **1.19.7** (plugin
+  `net.fabricmc.fabric-loom-remap`, official Mojmap); Fabric Loader **0.20.1** + Fabric API
+  **0.92.13+1.20.1**; Minecraft **1.20.1**; compile target **Java 17** — but Loom 1.19.7 requires
+  **JDK 25+** for the Gradle JVM (`export JAVA_HOME=/usr/lib/jvm/java-25-openjdk` on this machine).
+  Verified root commands live in AGENTS.md.
 - **Mod ID** `touhou_little_maid`; package `com.github.tartaricacid.touhoulittlemaid` (asset/key parity).
 - **Networking**: Fabric Networking payload API — the reference's 58-file `network/` is rewritten, not ported.
 - **Entity data**: vanilla `DataTracker` + NBT (replaces Forge capabilities; lighter).
@@ -56,10 +60,12 @@
 - **No CI** — GitHub is for commit history and diagnostics only; validation runs locally (`./gradlew build` + run
   checklists). Supersedes the "New GitHub Actions CI at root" line in `PROMPT.md`.
 - **Renderer (MVP)**: new vanilla-`HumanoidModel` renderer using 64×64 reference textures (`nazrin`, `tewi_inaba`,
-  `kazami_yuka`, `saigyouji_yuyuko` — UV fit verified at runtime). **GeckoLib stays Phase 8**, with an early de-risk
-  check in Phase 1: verify the GeckoLib 1.20.1-Fabric dependency (version pin, embed-vs-dependency) and render one
-  bedrock model. The reference embeds its own `geckolib3/` + `molang/` (~214 files); the rewrite should prefer the
-  upstream Fabric dependency over porting them (verify before Phase 8).
+  `kazami_yuka`, `saigyouji_yuyuko` — UV fit verified at runtime). **GeckoLib stays Phase 8**; the Phase 1 de-risk
+  check is **done (2026-12-13)**: `software.bernie.geckolib:geckolib-fabric-1.20.1:4.8.6` (+ `mclib:20`) resolves
+  from GeckoLib's official Cloudsmith maven and loads in `runClient` — decision: **upstream dependency, not an
+  embed** of the reference's `geckolib3/` + `molang/` (~214 files). Still pending: visual render of one bedrock
+  model (needs model assets — P2/P8). Note: GeckoLib 4's API differs from the reference's embedded geckolib3
+  packages; Phase 8 adapts.
 - **Testing**: Fabric GameTest + `runClient`/`runServer` checklists; JUnit for pure logic.
 - **Package layout** (at repo root):
 
@@ -137,8 +143,9 @@ src/main/java/com/github/tartaricacid/touhoulittlemaid/
 Each phase ends with `./gradlew build` → run checklist → record verified facts in AGENTS.md/brief.
 
 - **P0 — Clarification & brief**: grill-me interview → verify against `reference/` → this brief. *(done)*
-- **P1 — Toolchain**: Loom scaffold, entrypoint, `runClient` green, root `.gitignore`, **GeckoLib dependency
-  de-risk check** (version pin, embed-vs-dependency, render one bedrock model). **No CI workflow.**
+- **P1 — Toolchain**: *(done 2026-12-13 — `build`, `check`, `test`, `runClient` all verified; baseline recorded in
+  AGENTS.md.)* Loom scaffold at repo root, entrypoints, root `.gitignore`, **GeckoLib de-risk**: dependency pin
+  confirmed (4.8.6 resolves + loads in-game); visual bedrock-model render deferred to P2/P8. **No CI workflow.**
 - **P2 — Entity core**: MaidEntity, spawn egg, taming (cake), follow/teleport, sit, health/damage, favorability core
   (levels/stats, death-only), humanoid renderer + textures (runtime UV check), smart slab 3-state + login-grant
   advancement.

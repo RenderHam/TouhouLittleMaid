@@ -2,3 +2,16 @@
 
 .agents
 skills-lock.json
+
+# Gradle
+.gradle/
+build/
+
+# Minecraft run directories (Fabric Loom)
+run/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+out/
