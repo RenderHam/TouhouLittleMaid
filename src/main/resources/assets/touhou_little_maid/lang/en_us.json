@@ -1,0 +1,7 @@
+{
+  "entity.touhou_little_maid.maid": "Maid",
+  "item.touhou_little_maid.maid_spawn_egg": "Maid Spawn Egg",
+  "item.touhou_little_maid.smart_slab": "Soul Spell",
+  "tooltips.touhou_little_maid.smart_slab.desc": "Reusable tool, right click to place or retract the maid",
+  "tooltips.touhou_little_maid.smart_slab.not_your_maid": "This is not your maid"
+}

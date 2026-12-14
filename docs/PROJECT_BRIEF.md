@@ -59,8 +59,10 @@
 - **Recipe viewer**: EMI (single integration).
 - **No CI** — GitHub is for commit history and diagnostics only; validation runs locally (`./gradlew build` + run
   checklists). Supersedes the "New GitHub Actions CI at root" line in `PROMPT.md`.
-- **Renderer (MVP)**: new vanilla-`HumanoidModel` renderer using 64×64 reference textures (`nazrin`, `tewi_inaba`,
-  `kazami_yuka`, `saigyouji_yuyuko` — UV fit verified at runtime). **GeckoLib stays Phase 8**; the Phase 1 de-risk
+- **Renderer (MVP)**: new vanilla-`HumanoidModel` renderer with four 64×64 skins named after reference characters
+  (`nazrin`, `tewi_inaba`, `kazami_yuka`, `saigyouji_yuyuko`). **P2 correction**: the same-named reference files are
+  Bedrock atlases, not humanoid-layout skins — the runtime UV check in-game failed on them, so the MVP ships
+  generated UV-correct skins instead (see `docs/ASSET_CREDITS.md`); faithful atlases wait for P8. **GeckoLib stays Phase 8**; the Phase 1 de-risk
   check is **done (2026-12-13)**: `software.bernie.geckolib:geckolib-fabric-1.20.1:4.8.6` (+ `mclib:20`) resolves
   from GeckoLib's official Cloudsmith maven and loads in `runClient` — decision: **upstream dependency, not an
   embed** of the reference's `geckolib3/` + `molang/` (~214 files). Still pending: visual render of one bedrock
@@ -146,9 +148,11 @@ Each phase ends with `./gradlew build` → run checklist → record verified fac
 - **P1 — Toolchain**: *(done 2026-12-13 — `build`, `check`, `test`, `runClient` all verified; baseline recorded in
   AGENTS.md.)* Loom scaffold at repo root, entrypoints, root `.gitignore`, **GeckoLib de-risk**: dependency pin
   confirmed (4.8.6 resolves + loads in-game); visual bedrock-model render deferred to P2/P8. **No CI workflow.**
-- **P2 — Entity core**: MaidEntity, spawn egg, taming (cake), follow/teleport, sit, health/damage, favorability core
-  (levels/stats, death-only), humanoid renderer + textures (runtime UV check), smart slab 3-state + login-grant
-  advancement.
+- **P2 — Entity core**: *(done 2026-12-14 — `build` green; `runClient` world test: summon works, UV-correct
+  humanoid skin verified by screenshot, login slab grant verified via NBT; live taming/sit/teleport/death checks
+  deferred to P4 GameTests — see AGENTS.md.)* MaidEntity, spawn egg, taming (cake), follow/teleport, sit,
+  health/damage, favorability core (levels/stats, death-only), humanoid renderer + textures (runtime UV check),
+  smart slab 3-state + login-grant advancement.
 - **P3 — Tasks + GUI**: `idle`/`farm`/`melee attack` tasks + attack-list editor; full GUI suite (main, backpack,
   bauble, config, task); network payloads; item pickup.
 - **P4 — Content slice**: backpack/bauble/slab items, vanilla recipes via datagen, 17 lang files, GameTests.

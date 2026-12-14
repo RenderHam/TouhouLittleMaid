@@ -52,6 +52,20 @@ Run these from the repo root.
 - Not yet executed at root — unverified until run: `runServer` (needs EULA acceptance first), `runData` (needs the
   Phase 4 datagen entrypoint).
 
+### Phase 2 runtime facts (verified 2026-12-14)
+
+- `./gradlew build` green after the entity/renderer/smart-slab implementation; `runClient` boots and enters a world
+  with no mod crashes (only vanilla auth/narrator warnings and **missing item-model warnings** — item models are
+  P4 datagen, so the granted slab currently renders as a purple cube in-world and a missing icon in the hotbar).
+- `/summon touhou_little_maid:maid` works; the maid renders with a coherent UV-correct 64×64 humanoid skin and a
+  screenshot was inspected. The same-named reference skins are Bedrock atlases and failed the UV check — MVP now
+  uses generated skins (`docs/ASSET_CREDITS.md`); faithful atlases remain P8.
+- `/data get entity @e[type=touhou_little_maid:maid,limit=1] MaidFavorability` → `0` (synced NBT present).
+- Login grant verified end-to-end: player inventory slot 0 is `touhou_little_maid:smart_slab_init` with
+  `InitMaidOwner` UUID — custom criterion + advancement + loot table + owner-locking function all fired.
+- Not live-verified (code compiled and present, UI automation was unreliable): cake taming, sit toggle,
+  teleport-to-owner, favorability death loss. These need a future automated GameTest (P4).
+
 ---
 
 ## Reference notes: original Forge mod
