@@ -66,6 +66,26 @@ Run these from the repo root.
 - Not live-verified (code compiled and present, UI automation was unreliable): cake taming, sit toggle,
   teleport-to-owner, favorability death loss. These need a future automated GameTest (P4).
 
+### Phase 3 runtime facts (verified 2026-12-15)
+
+- `./gradlew build` green after tasks/GUI/payloads; `runClient` world test with **no mod crashes** (same vanilla
+  warnings + missing item models as P2, still P4 datagen).
+- GUI opens via **owner-only right-click** on the maid (non-owner path not re-tested); cake taming re-verified in
+  the same session (`Owner` UUID NBT present, cake consumed).
+- Tab switching MAIN → CONFIG → TASK → BACKPACK verified by screenshot; the side-button column sits in the
+  220–300 x-gap so it no longer covers the armor/hand slots at x=200–218 (fixed after first review).
+- NBT-verified live state after GUI interaction: `MaidTask: "touhou_little_maid:farm"` (task button),
+  `MaidPickType: 1` (config button cycle), `MaidAttackList: {"minecraft:witch": "NEUTRAL"}` (AttackListScreen row
+  cycle), `MaidInventory: [{Slot:0b, cooked_beef Count:5b}]` (pickup magnet, `MaidPickType=1` range).
+- Architecture landed: `MaidTasks` UIDs (`touhou_little_maid:idle/farm/attack`), `MonsterType`
+  (NEUTRAL/PLAYER_ALLY/ENEMY), `MaidMenu` 6 tabs over 6 `ExtendedScreenHandlerType`s (`ModMenus`), legacy
+  `ServerPlayNetworking` channels in `ModPayloads` (set_task / set_subconfig / set_attack_list / open_tab + attack_list
+  S2C — attack list is sent **before** `openGui` so the screen reads fresh data), `MaidScreen` + `AttackListScreen`,
+  task/pickup logic in `MaidEntity.aiStep` (works regardless of NoAI).
+- Bauble tab renders at favorability 0 with slots hidden (gated) — viewed but not conclusively screenshot-confirmed;
+  low priority, re-check with P4 GameTests.
+- Not live-verified (compiles, logic reviewed): attack task engaging a mob in live combat, non-owner GUI denial.
+
 ---
 
 ## Reference notes: original Forge mod

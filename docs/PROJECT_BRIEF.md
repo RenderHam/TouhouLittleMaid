@@ -1,6 +1,6 @@
 # PROJECT_BRIEF.md — Touhou Little Maid, fresh Fabric rewrite
 
-> **Status**: Phase 0 complete (2026-12-13). This brief is the editable source of truth for the rewrite. Where it
+> **Status**: Phases 0–3 complete (2026-12-15). This brief is the editable source of truth for the rewrite. Where it
 > differs from `PROMPT.md`, this brief wins (e.g., no CI — §3). Every claim here is grounded in `reference/` files or
 > observations verified during the Phase 0 interview. Edit freely; keep claims grounded.
 
@@ -153,8 +153,10 @@ Each phase ends with `./gradlew build` → run checklist → record verified fac
   deferred to P4 GameTests — see AGENTS.md.)* MaidEntity, spawn egg, taming (cake), follow/teleport, sit,
   health/damage, favorability core (levels/stats, death-only), humanoid renderer + textures (runtime UV check),
   smart slab 3-state + login-grant advancement.
-- **P3 — Tasks + GUI**: `idle`/`farm`/`melee attack` tasks + attack-list editor; full GUI suite (main, backpack,
-  bauble, config, task); network payloads; item pickup.
+- **P3 — Tasks + GUI**: *(done 2026-12-15 — `build` green; `runClient` world test: owner-only GUI opens, tab
+  switching + task/pickup/attack-list state verified via NBT; button column layout bug fixed post-review; live
+  combat + non-owner denial deferred to P4 GameTests — see AGENTS.md.)* `idle`/`farm`/`melee attack` tasks +
+  attack-list editor; full GUI suite (main, backpack, bauble, config, task); network payloads; item pickup.
 - **P4 — Content slice**: backpack/bauble/slab items, vanilla recipes via datagen, 17 lang files, GameTests.
 - **P5 — Essentials compat**: Mod Menu, Cloth Config (global), EMI; 5 deferred config buttons; maid-count cap;
   smart-slab flag config.
