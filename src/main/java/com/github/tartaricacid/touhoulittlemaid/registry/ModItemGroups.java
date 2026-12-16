@@ -15,7 +15,7 @@ public final class ModItemGroups {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TouhouLittleMaid.id("main"),
                 CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
-                        .title(Component.translatable("itemGroup.touhou_little_maid.main"))
+                        .title(Component.translatable("item_group.touhou_little_maid.main"))
                         .icon(() -> new ItemStack(ModItems.MAID_SPAWN_EGG))
                         .displayItems((params, output) -> {
                             output.accept(ModItems.MAID_SPAWN_EGG);
