@@ -1,6 +1,7 @@
 package com.github.tartaricacid.touhoulittlemaid.inventory;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.MaidEntity;
+import com.github.tartaricacid.touhoulittlemaid.item.BaubleItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -54,7 +55,8 @@ public class MaidMenu extends AbstractContainerMenu {
                         8 + (i % 6) * 18, y + row * 18) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        return maid != null && maid.getFavorabilityManager().getLevel() >= row;
+                        return maid != null && stack.getItem() instanceof BaubleItem
+                                && maid.getFavorabilityManager().getLevel() >= row;
                     }
 
                     @Override

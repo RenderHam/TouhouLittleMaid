@@ -1,6 +1,9 @@
 package com.github.tartaricacid.touhoulittlemaid.entity;
 
 import com.github.tartaricacid.touhoulittlemaid.inventory.MaidMenu;
+import com.github.tartaricacid.touhoulittlemaid.item.BaubleItem;
+import com.github.tartaricacid.touhoulittlemaid.item.MaidBackpackItem;
+import com.github.tartaricacid.touhoulittlemaid.registry.ModItems;
 import com.github.tartaricacid.touhoulittlemaid.registry.ModMenus;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.DifficultyInstance;
@@ -21,6 +25,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -172,6 +178,21 @@ public class MaidEntity extends TamableAnimal {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (isOwnedBy(player)) {
+            ItemStack held = player.getItemInHand(hand);
+            // Right-click with a backpack item equips it; a different tier swaps and refunds the old item.
+            if (held.getItem() instanceof MaidBackpackItem backpack && backpack.getTier() != getBackpackTier()) {
+                if (!level().isClientSide) {
+                    equipBackpack(player, backpack, held);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            // Shears take the backpack off (reference: HandleBackpackEvent).
+            if (held.is(Items.SHEARS) && getBackpackTier() > 0) {
+                if (!level().isClientSide) {
+                    takeOffBackpack(player, held);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
             if (!level().isClientSide) {
                 if (player.isShiftKeyDown()) {
                     boolean sit = !isOrderedToSit();
@@ -184,6 +205,44 @@ public class MaidEntity extends TamableAnimal {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
         return InteractionResult.PASS;
+    }
+
+    /** Equips the held backpack, refunding the previously equipped tier item to the player. */
+    private void equipBackpack(Player player, MaidBackpackItem backpack, ItemStack held) {
+        int previous = getBackpackTier();
+        if (previous > 0) {
+            giveOrDrop(player, new ItemStack(backpackForTier(previous)));
+        }
+        setBackpackTier(backpack.getTier());
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
+        playSound(SoundEvents.HORSE_SADDLE, 0.5F, 1.0F);
+    }
+
+    /** Removes the backpack with shears, returning it to the player and wearing the shears by 1. */
+    private void takeOffBackpack(Player player, ItemStack shears) {
+        int tier = getBackpackTier();
+        setBackpackTier(0);
+        // Contents stay in the maid's backpack container; only the tier item is refunded (MVP simplification).
+        giveOrDrop(player, new ItemStack(backpackForTier(tier)));
+        shears.hurtAndBreak(1, player, item -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        player.getCooldowns().addCooldown(shears.getItem(), 20);
+        playSound(SoundEvents.HORSE_SADDLE, 0.5F, 1.0F);
+    }
+
+    private static MaidBackpackItem backpackForTier(int tier) {
+        return switch (tier) {
+            case 1 -> ModItems.MAID_BACKPACK_SMALL;
+            case 2 -> ModItems.MAID_BACKPACK_MIDDLE;
+            default -> ModItems.MAID_BACKPACK_BIG;
+        };
+    }
+
+    private static void giveOrDrop(Player player, ItemStack stack) {
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
     }
 
     /** Opens one of the maid GUI tabs; the tab and entity id are sent as screen-opening data. */
@@ -218,7 +277,47 @@ public class MaidEntity extends TamableAnimal {
         if (source.getEntity() instanceof Player player && this.isAlliedTo(player)) {
             amount = Mth.clamp(amount / 5.0F, 0.0F, 2.0F);
         }
+        // Protect baubles cancel the hit entirely and wear out by 1 (reference: IMaidBauble#onInjured).
+        if (!level().isClientSide && blockWithBauble(source)) {
+            return false;
+        }
         return super.hurt(source, amount);
+    }
+
+    /** Returns true when a matching protect bauble absorbed this damage instance. */
+    private boolean blockWithBauble(DamageSource source) {
+        if (source.is(DamageTypeTags.IS_FALL)) {
+            return wearBauble(ModItems.FALL_PROTECT_BAUBLE, null);
+        }
+        if (source.is(DamageTypeTags.IS_FIRE)) {
+            return wearBauble(ModItems.FIRE_PROTECT_BAUBLE, new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 300));
+        }
+        return false;
+    }
+
+    /** Damages the first matching bauble stack by 1; returns false when none is equipped. */
+    private boolean wearBauble(BaubleItem bauble, @Nullable MobEffectInstance bonusEffect) {
+        for (int i = 0; i < baubles.getContainerSize(); i++) {
+            ItemStack stack = baubles.getItem(i);
+            if (stack.is(bauble)) {
+                stack.hurtAndBreak(1, this, item -> this.broadcastBreakEvent(EquipmentSlot.CHEST));
+                if (bonusEffect != null) {
+                    addEffect(bonusEffect);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when any bauble slot holds the given bauble (used by the pickup range extension). */
+    private boolean hasBauble(BaubleItem bauble) {
+        for (int i = 0; i < baubles.getContainerSize(); i++) {
+            if (baubles.getItem(i).is(bauble)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -398,6 +497,10 @@ public class MaidEntity extends TamableAnimal {
             return;
         }
         double range = pickType * 2.0;
+        // The item magnet bauble greatly extends the pickup range (reference: ItemMagnetBauble).
+        if (hasBauble(ModItems.ITEM_MAGNET_BAUBLE)) {
+            range += 4.0;
+        }
         for (ItemEntity item : level().getEntitiesOfClass(ItemEntity.class,
                 new AABB(blockPosition()).inflate(range, 2, range))) {
             ItemStack remaining = inventory.addItem(item.getItem().copy());

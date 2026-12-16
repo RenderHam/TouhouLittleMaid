@@ -47,9 +47,6 @@ public class MaidScreen extends AbstractContainerScreen<MaidMenu> {
             addRenderableWidget(button("Show backpack", x, y + 138, this::toggleShowBackpack));
             addRenderableWidget(button("Show back item", x, y + 160, this::toggleShowBackItem));
         }
-        if (menu.getTab() == MaidMenu.Tab.BACKPACK) {
-            addRenderableWidget(button("Backpack tier", x, y + 116, this::cycleBackpackTier));
-        }
         if (menu.getTab() == MaidMenu.Tab.TASK) {
             addRenderableWidget(button("Attack list", x, y + 188, this::openAttackList));
         }
@@ -99,13 +96,6 @@ public class MaidScreen extends AbstractContainerScreen<MaidMenu> {
     private void toggleShowBackItem() {
         if (maid() != null) {
             maid().setShowBackItem(!maid().isShowBackItem());
-            saveConfig();
-        }
-    }
-
-    private void cycleBackpackTier() {
-        if (maid() != null) {
-            maid().setBackpackTier((maid().getBackpackTier() + 1) % 4);
             saveConfig();
         }
     }

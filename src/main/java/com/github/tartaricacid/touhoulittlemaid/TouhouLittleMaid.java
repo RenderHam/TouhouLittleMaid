@@ -4,6 +4,7 @@ import com.github.tartaricacid.touhoulittlemaid.advancement.GiveSmartSlabConfigT
 import com.github.tartaricacid.touhoulittlemaid.loot.SetInitMaidOwnerFunction;
 import com.github.tartaricacid.touhoulittlemaid.network.ModPayloads;
 import com.github.tartaricacid.touhoulittlemaid.registry.ModEntities;
+import com.github.tartaricacid.touhoulittlemaid.registry.ModItemGroups;
 import com.github.tartaricacid.touhoulittlemaid.registry.ModItems;
 import com.github.tartaricacid.touhoulittlemaid.registry.ModMenus;
 import net.fabricmc.api.ModInitializer;
@@ -26,6 +27,7 @@ public class TouhouLittleMaid implements ModInitializer {
         LOGGER.info("Touhou Little Maid initializing (Fabric rewrite)");
         ModEntities.register();
         ModItems.register();
+        ModItemGroups.register();
         ModMenus.register();
         ModPayloads.register();
         CriteriaTriggers.register(GiveSmartSlabConfigTrigger.INSTANCE);
