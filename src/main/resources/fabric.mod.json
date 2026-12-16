@@ -15,6 +15,9 @@
 		],
 		"client": [
 			"com.github.tartaricacid.touhoulittlemaid.TouhouLittleMaidClient"
+		],
+		"fabric-datagen": [
+			"com.github.tartaricacid.touhoulittlemaid.datagen.ModDatagen"
 		]
 	},
 	"depends": {

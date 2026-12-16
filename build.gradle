@@ -49,3 +49,12 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_17
 	targetCompatibility = JavaVersion.VERSION_17
 }
+
+// Phase 4 datagen: `./gradlew runDatagen` writes recipes/models/tags into
+// src/main/generated, which is added to the main resources automatically.
+fabricApi {
+	configureDataGeneration {
+		client = true
+		modId = 'touhou_little_maid'
+	}
+}

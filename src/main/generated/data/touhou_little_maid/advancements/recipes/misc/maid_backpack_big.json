@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_middle_backpack": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "touhou_little_maid:maid_backpack_middle"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "touhou_little_maid:maid_backpack_big"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_middle_backpack",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "touhou_little_maid:maid_backpack_big"
+    ]
+  },
+  "sends_telemetry_event": false
+}

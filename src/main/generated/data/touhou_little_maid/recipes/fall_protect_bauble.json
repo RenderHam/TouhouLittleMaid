@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    " F ",
+    "FLF",
+    " F "
+  ],
+  "result": {
+    "item": "touhou_little_maid:fall_protect_bauble"
+  },
+  "show_notification": true
+}

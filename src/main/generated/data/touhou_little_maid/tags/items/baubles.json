@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "touhou_little_maid:item_magnet_bauble",
+    "touhou_little_maid:fall_protect_bauble",
+    "touhou_little_maid:fire_protect_bauble"
+  ]
+}
