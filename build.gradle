@@ -57,4 +57,13 @@ fabricApi {
 		client = true
 		modId = 'touhou_little_maid'
 	}
+
+	// Phase 4 GameTests: `./gradlew runGameTest` boots the headless test server and
+	// runs every @GameTest; `check` (hence `build`) depends on it. Tests live in the
+	// separate `gametest` source set so they never ship in the production jar.
+	configureTests {
+		createSourceSet = true
+		modId = 'touhou_little_maid'
+		eula = true
+	}
 }

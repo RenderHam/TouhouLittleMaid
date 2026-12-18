@@ -18,6 +18,9 @@
 		],
 		"fabric-datagen": [
 			"com.github.tartaricacid.touhoulittlemaid.datagen.ModDatagen"
+		],
+		"fabric-gametest": [
+			"com.github.tartaricacid.touhoulittlemaid.gametest.MaidGameTests"
 		]
 	},
 	"depends": {
